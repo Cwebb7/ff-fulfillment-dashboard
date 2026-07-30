@@ -8788,7 +8788,27 @@ function getSkuFiltered() {
 }
 
 function renderSku() {
-  let data = getSkuFiltered();
+  // lo/hi first: skuRangePct() and the % Change column/sort/chart all need
+  // to agree on the currently-selected range, computed once up front rather
+  // than each consumer recomputing (or, as before, some of them silently
+  // still using the stale full-history changePct).
+  const lo = Math.min(skuState.chartFrom, skuState.chartTo);
+  const hi = Math.max(skuState.chartFrom, skuState.chartTo);
+  function skuRangePct(s) {
+    const monthly = s.monthlyFilled || s.monthly;
+    const fromRaw = monthly[lo];
+    const toRaw = monthly[hi];
+    const fromVal = fromRaw != null ? fromRaw : s.first;
+    const toVal = toRaw != null ? toRaw : s.latest;
+    return (fromVal != null && toVal != null && fromVal !== 0) ?
+      Math.round(((toVal - fromVal) / fromVal) * 10000) / 100 :
+      (fromVal != null && toVal != null ? 0 : null);
+  }
+
+  let data = getSkuFiltered().map(s => ({
+    ...s,
+    changePct: skuRangePct(s)
+  }));
   data.sort((a, b) => compareValues(a[skuState.sortCol], b[skuState.sortCol], skuState.sortDir));
   document.getElementById('sku-count').textContent = data.length + ' SKUs';
   const toggleMonthsBtn = document.getElementById('sku-toggle-months-btn');
@@ -8800,8 +8820,6 @@ function renderSku() {
   // attaches to each row. Months strictly between the selected From/To are
   // always hidden — the From/To selectors themselves are the only control
   // for which months are hidden vs. shown, nothing else to toggle.
-  const lo = Math.min(skuState.chartFrom, skuState.chartTo);
-  const hi = Math.max(skuState.chartFrom, skuState.chartTo);
   const monthCols = SKU.months.map((m, i) => ({
     key: 'm' + i,
     label: m,
@@ -8851,17 +8869,12 @@ function renderSku() {
       const hidden = i < lo || i > hi || (!skuState.showAllMonths && i > lo && i < hi);
       monthTds += `<td class="sku-month-cell${hidden?' hidden-col':''}">${hidden ? '' : fmt(v, 'currency')}</td>`;
     });
-    const fromRaw = (s.monthlyFilled || s.monthly)[lo];
-    const toRaw = (s.monthlyFilled || s.monthly)[hi];
-    const fromVal = fromRaw != null ? fromRaw : s.first;
-    const toVal = toRaw != null ? toRaw : s.latest;
-    const rangePct = (fromVal!=null && toVal!=null && fromVal!==0) ? Math.round(((toVal - fromVal) / fromVal) * 10000) / 100 : (fromVal!=null && toVal!=null ? 0 : null);
     return `
     <tr data-sku="${s.sku}" class="${skuState.selected.includes(s.sku)?'selected':''}">
       <td>${s.sku}</td><td>${s.product||''}</td><td><span class="pill">${s.category||''}</span></td>
       <td>${s.subcategory||''}</td><td>${s.type||''}</td>
       ${monthTds}
-      <td class="${pctClass(rangePct)}">${rangePct===null?'-':pctSign(rangePct)}</td>
+      <td class="${pctClass(s.changePct)}">${s.changePct===null?'-':pctSign(s.changePct)}</td>
     </tr>`;
   }).join('');
   tbody.querySelectorAll('tr').forEach(tr => tr.addEventListener('click', () => {
