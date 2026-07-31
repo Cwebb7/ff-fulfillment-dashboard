@@ -77,6 +77,23 @@ tr.selected td{background:#eaf0fa;}
 .refresh-btn:hover{background:rgba(255,255,255,.2);color:#fff;}
 .refresh-btn:disabled{opacity:.5;cursor:default;}
 @media (max-width:900px){.chart-row{grid-template-columns:1fr;}}
+#tbl-income th,#tbl-income td{white-space:nowrap;text-align:right;}
+#tbl-income th:first-child,#tbl-income td:first-child{text-align:left;white-space:normal;min-width:260px;}
+#tbl-income tr.section-header td{font-weight:700;background:#f1f3f5;text-transform:uppercase;font-size:11px;letter-spacing:.4px;color:var(--text-secondary);padding-top:14px;}
+#tbl-income tr.account-row td:first-child{padding-left:26px;color:var(--text-secondary);}
+#tbl-income tr.subtotal-row td{font-weight:700;border-top:1px solid #dee2e6;border-bottom:1px solid #dee2e6;}
+#tbl-income tr.grandtotal-row td{font-weight:700;background:#eaf0fa;border-top:2px solid #4C72B0;border-bottom:2px solid #4C72B0;font-size:14px;}
+@media print{
+  body *{visibility:hidden;}
+  #view-income,#view-income *{visibility:visible;}
+  #view-income{position:absolute;left:0;top:0;width:100%;padding:0;}
+  #view-income .toolbar{display:none !important;}
+  #view-income .table-card{box-shadow:none;padding:0;}
+  #income-print-title{display:block !important;}
+}
+#income-print-title{display:none;font-size:18px;font-weight:700;margin-bottom:4px;}
+#income-print-sub{display:none;font-size:12px;color:var(--text-secondary);margin-bottom:16px;}
+@media print{#income-print-sub{display:block !important;}}
 </style>
 </head>
 <body>
@@ -98,6 +115,7 @@ tr.selected td{background:#eaf0fa;}
       <button class="tab-btn" data-view="revenue">Franchise Revenue</button>
       <button class="tab-btn" data-view="pricing">SKU Pricing Trends</button>
       <button class="tab-btn" data-view="margin">Margin Analysis</button>
+      <button class="tab-btn" data-view="income">Income Statement</button>
     </div>
   </div>
 
@@ -197,6 +215,31 @@ tr.selected td{background:#eaf0fa;}
       <div class="hint">Click a row to add/remove it from the GM % trend chart. Click column headers to sort.</div>
       <table id="tbl-margin"><thead></thead><tbody></tbody></table>
       <div class="pagination" id="mar-pagination"></div>
+    </div>
+  </div>
+
+  <!-- INCOME STATEMENT -->
+  <div class="view" id="view-income">
+    <div class="toolbar">
+      <div class="grp"><label>From</label><select id="income-from"></select></div>
+      <div class="grp"><label>To</label><select id="income-to"></select></div>
+      <button class="clear-btn" id="income-refresh-btn">Refresh</button>
+      <button class="clear-btn" id="income-pdf-btn">Download PDF</button>
+      <div class="result-count" id="income-range-label"></div>
+    </div>
+    <div class="hint">Live from NetSuite (GL rollup by account &times; Sold Through channel), reproducing the "Income Statement Sold Through" report. Checked against the real report for Jan&ndash;Jul 2026: Enterprise-Wholesale and Unassigned matched exactly, Franchise Fulfillment matched within ~$20 on ~$3.6M, and Enterprise-Ecommerce ran about 0.4% high &mdash; treat this tab as very close but not penny-perfect to the official report. "Download PDF" opens your browser's print dialog &mdash; choose "Save as PDF" as the destination.</div>
+    <div id="income-print-title">Franchise Fulfillment Dashboard &mdash; Income Statement (Sold Through)</div>
+    <div id="income-print-sub"></div>
+    <div class="kpi-row">
+      <div class="kpi-card"><div class="kpi-label">Total Revenue</div><div class="kpi-value" id="kpi-inc-rev">-</div></div>
+      <div class="kpi-card"><div class="kpi-label">Total COGS</div><div class="kpi-value" id="kpi-inc-cogs">-</div></div>
+      <div class="kpi-card"><div class="kpi-label">Gross Profit</div><div class="kpi-value" id="kpi-inc-gp">-</div><div class="kpi-sub" id="kpi-inc-gp-pct"></div></div>
+      <div class="kpi-card"><div class="kpi-label">Total Operating Expenses</div><div class="kpi-value" id="kpi-inc-opex">-</div></div>
+      <div class="kpi-card"><div class="kpi-label">Net Income</div><div class="kpi-value" id="kpi-inc-net">-</div></div>
+    </div>
+    <div class="table-card">
+      <div class="hint" id="income-status-hint">Connecting to NetSuite for the income statement&hellip;</div>
+      <table id="tbl-income"><thead></thead><tbody></tbody></table>
     </div>
   </div>
 
@@ -9725,6 +9768,285 @@ async function loadLiveSkuPricing() {
 }
 
 // ============================================================
+// LIVE INCOME STATEMENT (NetSuite RESTlet customscriptff_sku_pricing_v2,
+// type=income — see FFSkuPricingRESTlet_v3.js). Reproduces the "Income
+// Statement Sold Through" financial report: GL amount rolled up by account
+// x Sold Through channel, summed across the selected From/To month range.
+// ============================================================
+// Only P&L account types belong on an income statement — the RESTlet's
+// query doesn't filter by account type (it needs Balance Sheet postings too
+// for other potential uses), so Bank/AcctRec/AcctPay/Equity/etc. rows are
+// filtered out here rather than server-side.
+const PL_ACCT_TYPES = new Set(['Income', 'COGS', 'Expense', 'OthIncome', 'OthExpense']);
+const INCOME_SECTIONS = [{
+    key: 'Income',
+    label: 'Revenue'
+  },
+  {
+    key: 'COGS',
+    label: 'Cost of Goods Sold'
+  },
+  {
+    key: 'Expense',
+    label: 'Operating Expenses'
+  },
+  {
+    key: 'OthIncome',
+    label: 'Other Income'
+  },
+  {
+    key: 'OthExpense',
+    label: 'Other Expense'
+  }
+];
+// Known Sold Through channel display order (matches the real report's
+// column order) — any channel not in this list (shouldn't happen, but the
+// segment could grow) is appended alphabetically rather than dropped.
+const CHANNEL_ORDER = ['Enterprise - E-commerce', 'Enterprise - Franchise Fulfillment', 'Enterprise - Wholesale', 'Franchise - Royalties & Tech Fee', 'Intercompany', 'Unassigned'];
+
+const INCOME = {
+  channels: [],
+  sections: [],
+  loaded: false
+};
+const incomeState = {
+  from: 0,
+  to: REV.months.length - 1
+};
+
+// Converts a "Jan 2026"-style label to an ISO date at the start or end of
+// that month, for the dateFrom/dateTo params the income RESTlet expects.
+function monthLabelToIsoBounds(label, which) {
+  const [mon, yr] = label.split(' ');
+  const idx = MONTH_NAMES.indexOf(mon);
+  const month = String(idx + 1).padStart(2, '0');
+  if (which === 'start') return `${yr}-${month}-01`;
+  const lastDay = new Date(parseInt(yr, 10), idx + 1, 0).getDate();
+  return `${yr}-${month}-${String(lastDay).padStart(2, '0')}`;
+}
+
+function initIncomeControls() {
+  const fromSel = document.getElementById('income-from');
+  const toSel = document.getElementById('income-to');
+  REV.months.forEach((m, i) => {
+    fromSel.innerHTML += `<option value="${i}">${m}</option>`;
+    toSel.innerHTML += `<option value="${i}">${m}</option>`;
+  });
+  fromSel.value = incomeState.from;
+  toSel.value = incomeState.to;
+  fromSel.addEventListener('change', () => {
+    incomeState.from = +fromSel.value;
+    loadLiveIncome();
+  });
+  toSel.addEventListener('change', () => {
+    incomeState.to = +toSel.value;
+    loadLiveIncome();
+  });
+  document.getElementById('income-refresh-btn').addEventListener('click', loadLiveIncome);
+  // "Download PDF" uses the browser's native print dialog (Save as PDF as
+  // the destination) rather than a client-side PDF library — the @media
+  // print CSS rules hide everything except #view-income so the printout is
+  // just the income statement table, title, and selected date range.
+  document.getElementById('income-pdf-btn').addEventListener('click', () => window.print());
+}
+
+// Aggregates raw RESTlet rows (already scoped server-side to the selected
+// date range, but still one row per account x channel x month) into
+// account totals per channel, summed across every month in the range —
+// this tab shows a single period total per channel/account, not a monthly
+// trend (matching the real report's layout).
+function transformIncomeRows(rows) {
+  const filtered = rows.filter(r => PL_ACCT_TYPES.has(r.accttype));
+  const channelsSeen = new Set();
+  const byAccount = {};
+  filtered.forEach(r => {
+    const acctKey = r.acctnumber + '|' + r.accountfullname;
+    if (!byAccount[acctKey]) {
+      byAccount[acctKey] = {
+        acctnumber: r.acctnumber,
+        accountfullname: r.accountfullname,
+        accttype: r.accttype,
+        byChannel: {}
+      };
+    }
+    const ch = r.soldthrough || 'Unassigned';
+    channelsSeen.add(ch);
+    byAccount[acctKey].byChannel[ch] = (byAccount[acctKey].byChannel[ch] || 0) + (parseFloat(r.amount) || 0);
+  });
+
+  const channels = CHANNEL_ORDER.filter(c => channelsSeen.has(c))
+    .concat([...channelsSeen].filter(c => !CHANNEL_ORDER.includes(c)).sort());
+
+  const sections = INCOME_SECTIONS.map(sec => {
+    const accounts = Object.values(byAccount)
+      .filter(a => a.accttype === sec.key)
+      .map(a => {
+        const total = channels.reduce((s, ch) => s + (a.byChannel[ch] || 0), 0);
+        return {
+          ...a,
+          total
+        };
+      })
+      // Drop accounts that netted to ~$0 across every channel for this
+      // range (e.g. an account with offsetting entries) to keep the
+      // statement from filling up with blank rows.
+      .filter(a => Math.abs(a.total) >= 0.005 || Object.values(a.byChannel).some(v => Math.abs(v) >= 0.005))
+      .sort((a, b) => String(a.acctnumber).localeCompare(String(b.acctnumber), undefined, {
+        numeric: true
+      }));
+    const sectionTotals = {};
+    channels.forEach(ch => {
+      sectionTotals[ch] = Math.round(accounts.reduce((s, a) => s + (a.byChannel[ch] || 0), 0) * 100) / 100;
+    });
+    const sectionTotal = Math.round(accounts.reduce((s, a) => s + a.total, 0) * 100) / 100;
+    return {
+      key: sec.key,
+      label: sec.label,
+      accounts,
+      sectionTotals,
+      sectionTotal
+    };
+  });
+
+  return {
+    channels,
+    sections
+  };
+}
+
+function sectionByKey(sections, key) {
+  return sections.find(s => s.key === key) || {
+    sectionTotals: {},
+    sectionTotal: 0,
+    accounts: [],
+    label: ''
+  };
+}
+
+// Standard accounting format: full dollar amount with thousands separators,
+// negatives in parentheses (not a minus sign), "-" for zero/blank — matches
+// how the real NetSuite report displays this data.
+function fmtIncome(v) {
+  if (v === null || v === undefined || isNaN(v)) return '-';
+  const rounded = Math.round(v * 100) / 100;
+  if (Math.abs(rounded) < 0.005) return '-';
+  const abs = Math.abs(rounded);
+  const str = '$' + abs.toLocaleString(undefined, {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0
+  });
+  return rounded < 0 ? '(' + str + ')' : str;
+}
+
+function renderIncome() {
+  const {
+    channels,
+    sections
+  } = INCOME;
+  const thead = document.querySelector('#tbl-income thead');
+  const tbody = document.querySelector('#tbl-income tbody');
+  if (!channels.length) {
+    thead.innerHTML = '';
+    tbody.innerHTML = '';
+    return;
+  }
+  thead.innerHTML = '<tr><th>Account</th>' + channels.map(c => `<th>${c}</th>`).join('') + '<th>Total</th></tr>';
+
+  const rowsHtml = [];
+  const rowHtml = (label, byChannel, total, cls) => {
+    return `<tr class="${cls}"><td>${label}</td>` +
+      channels.map(ch => `<td>${fmtIncome(byChannel[ch] || 0)}</td>`).join('') +
+      `<td>${fmtIncome(total)}</td></tr>`;
+  };
+
+  const inc = sectionByKey(sections, 'Income');
+  const cogs = sectionByKey(sections, 'COGS');
+  const exp = sectionByKey(sections, 'Expense');
+  const othInc = sectionByKey(sections, 'OthIncome');
+  const othExp = sectionByKey(sections, 'OthExpense');
+
+  const grossProfitByChannel = {};
+  channels.forEach(ch => grossProfitByChannel[ch] = (inc.sectionTotals[ch] || 0) - (cogs.sectionTotals[ch] || 0));
+  const grossProfitTotal = inc.sectionTotal - cogs.sectionTotal;
+
+  const netOpByChannel = {};
+  channels.forEach(ch => netOpByChannel[ch] = grossProfitByChannel[ch] - (exp.sectionTotals[ch] || 0));
+  const netOpTotal = grossProfitTotal - exp.sectionTotal;
+
+  const netIncomeByChannel = {};
+  channels.forEach(ch => netIncomeByChannel[ch] = netOpByChannel[ch] + (othInc.sectionTotals[ch] || 0) - (othExp.sectionTotals[ch] || 0));
+  const netIncomeTotal = netOpTotal + othInc.sectionTotal - othExp.sectionTotal;
+
+  rowsHtml.push(`<tr class="section-header"><td colspan="${channels.length + 2}">${inc.label}</td></tr>`);
+  inc.accounts.forEach(a => rowsHtml.push(rowHtml(a.accountfullname, a.byChannel, a.total, 'account-row')));
+  rowsHtml.push(rowHtml('Total Revenue', inc.sectionTotals, inc.sectionTotal, 'subtotal-row'));
+
+  rowsHtml.push(`<tr class="section-header"><td colspan="${channels.length + 2}">${cogs.label}</td></tr>`);
+  cogs.accounts.forEach(a => rowsHtml.push(rowHtml(a.accountfullname, a.byChannel, a.total, 'account-row')));
+  rowsHtml.push(rowHtml('Total Cost of Goods Sold', cogs.sectionTotals, cogs.sectionTotal, 'subtotal-row'));
+  rowsHtml.push(rowHtml('Gross Profit', grossProfitByChannel, grossProfitTotal, 'subtotal-row'));
+
+  rowsHtml.push(`<tr class="section-header"><td colspan="${channels.length + 2}">${exp.label}</td></tr>`);
+  exp.accounts.forEach(a => rowsHtml.push(rowHtml(a.accountfullname, a.byChannel, a.total, 'account-row')));
+  rowsHtml.push(rowHtml('Total Operating Expenses', exp.sectionTotals, exp.sectionTotal, 'subtotal-row'));
+  rowsHtml.push(rowHtml('Net Operating Income', netOpByChannel, netOpTotal, 'subtotal-row'));
+
+  if (othInc.accounts.length) {
+    rowsHtml.push(`<tr class="section-header"><td colspan="${channels.length + 2}">${othInc.label}</td></tr>`);
+    othInc.accounts.forEach(a => rowsHtml.push(rowHtml(a.accountfullname, a.byChannel, a.total, 'account-row')));
+    rowsHtml.push(rowHtml('Total Other Income', othInc.sectionTotals, othInc.sectionTotal, 'subtotal-row'));
+  }
+  if (othExp.accounts.length) {
+    rowsHtml.push(`<tr class="section-header"><td colspan="${channels.length + 2}">${othExp.label}</td></tr>`);
+    othExp.accounts.forEach(a => rowsHtml.push(rowHtml(a.accountfullname, a.byChannel, a.total, 'account-row')));
+    rowsHtml.push(rowHtml('Total Other Expense', othExp.sectionTotals, othExp.sectionTotal, 'subtotal-row'));
+  }
+
+  rowsHtml.push(rowHtml('Net Income', netIncomeByChannel, netIncomeTotal, 'grandtotal-row'));
+
+  tbody.innerHTML = rowsHtml.join('');
+
+  document.getElementById('kpi-inc-rev').textContent = fmtIncome(inc.sectionTotal);
+  document.getElementById('kpi-inc-cogs').textContent = fmtIncome(cogs.sectionTotal);
+  document.getElementById('kpi-inc-gp').textContent = fmtIncome(grossProfitTotal);
+  document.getElementById('kpi-inc-gp-pct').textContent = inc.sectionTotal ? ((grossProfitTotal / inc.sectionTotal) * 100).toFixed(1) + '% margin' : '';
+  document.getElementById('kpi-inc-opex').textContent = fmtIncome(exp.sectionTotal);
+  document.getElementById('kpi-inc-net').textContent = fmtIncome(netIncomeTotal);
+
+  const monthsRange = REV.months.slice(incomeState.from, incomeState.to + 1);
+  const rangeLabel = (monthsRange[0] || '') + ' – ' + (monthsRange[monthsRange.length - 1] || '');
+  document.getElementById('income-range-label').textContent = rangeLabel;
+  document.getElementById('income-print-sub').textContent = rangeLabel;
+}
+
+async function loadLiveIncome() {
+  const hint = document.getElementById('income-status-hint');
+  hint.textContent = 'Connecting to NetSuite for the income statement…';
+  const monthsRange = REV.months.slice(incomeState.from, incomeState.to + 1);
+  if (!monthsRange.length) return;
+  const dateFrom = monthLabelToIsoBounds(monthsRange[0], 'start');
+  const dateTo = monthLabelToIsoBounds(monthsRange[monthsRange.length - 1], 'end');
+  try {
+    const d = await callRESTlet({
+      type: 'income',
+      dateFrom,
+      dateTo
+    }, 'sku');
+    if (d && d.error) throw new Error(d.error);
+    const rows = d.rows || [];
+    const transformed = transformIncomeRows(rows);
+    INCOME.channels = transformed.channels;
+    INCOME.sections = transformed.sections;
+    INCOME.loaded = true;
+    renderIncome();
+    hint.textContent = 'Live from NetSuite (GL rollup by account × Sold Through channel via the FF SKU Pricing RESTlet v2, type=income).';
+  } catch (e) {
+    console.warn('Live income statement fetch failed:', e.message);
+    hint.textContent = 'Income statement live feed unavailable: ' + e.message;
+  }
+}
+
+// ============================================================
 // INIT
 // ============================================================
 initOverviewControls();
@@ -9735,12 +10057,14 @@ initSkuControls();
 renderSku();
 initMarginLiveControls();
 renderMarginLive();
+initIncomeControls();
 
 // Attempt a live NetSuite refresh on load. There is no cached fallback data
 // anymore — if this fails, Overview/Franchise Revenue show no data and the
 // live indicator reports the error.
 loadLiveRevenue();
 loadLiveSkuPricing();
+loadLiveIncome();
 </script>
 </body>
 </html>
