@@ -207,12 +207,11 @@ tr.selected td{background:#eaf0fa;}
       <div class="kpi-card"><div class="kpi-label">Total GM $</div><div class="kpi-value" id="kpi-mar-total-gm">-</div></div>
       <div class="kpi-card"><div class="kpi-label">Avg GM %</div><div class="kpi-value" id="kpi-mar-avg-gm">-</div></div>
     </div>
-    <div class="chart-row">
-      <div class="chart-card"><h3>Revenue / COGS / GM% by Month</h3><canvas id="chart-mar-trend"></canvas></div>
-      <div class="chart-card"><h3>GM % Trend — Selected Franchises (click rows below, max 5)</h3><canvas id="chart-mar-gm-trend"></canvas></div>
+    <div class="chart-row single">
+      <div class="chart-card"><h3>RAE Revenue / COGS / GM% by Month</h3><canvas id="chart-mar-trend"></canvas></div>
     </div>
     <div class="table-card">
-      <div class="hint">Click a row to add/remove it from the GM % trend chart. Click column headers to sort.</div>
+      <div class="hint">Click column headers to sort.</div>
       <table id="tbl-margin"><thead></thead><tbody></tbody></table>
       <div class="pagination" id="mar-pagination"></div>
     </div>
@@ -9069,7 +9068,7 @@ const marLiveState = {
   pageSize: 15,
   selected: []
 };
-let marTrendChart, marGmTrendChart;
+let marTrendChart;
 
 function initMarginLiveControls() {
   document.getElementById('mar-search').addEventListener('input', (e) => {
@@ -9300,55 +9299,6 @@ function renderMarginLive() {
           grid: {
             drawOnChartArea: false
           },
-          ticks: {
-            callback: v => v.toFixed(0) + '%'
-          }
-        }
-      }
-    }
-  });
-
-  // GM% trend — selected franchises comparison chart (click rows above, max 5)
-  const selectedData = MARGIN.franchises.filter(f => marLiveState.selected.includes(f.name));
-  const gmDatasets = selectedData.map((f, i) => ({
-    label: f.name,
-    data: f.monthlyRev.map((rev, idx) => rev ? Math.round((f.monthlyGm[idx] / rev) * 1000) / 10 : null).slice(marLiveState.from, marLiveState.to + 1),
-    borderColor: COLORS[i % COLORS.length],
-    backgroundColor: COLORS[i % COLORS.length] + '20',
-    borderWidth: 2,
-    tension: 0.3,
-    pointRadius: 2,
-    spanGaps: true
-  }));
-  if (marGmTrendChart) marGmTrendChart.destroy();
-  marGmTrendChart = new Chart(document.getElementById('chart-mar-gm-trend').getContext('2d'), {
-    type: 'line',
-    data: {
-      labels: monthsRange,
-      datasets: gmDatasets
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      interaction: {
-        mode: 'index',
-        intersect: false
-      },
-      plugins: {
-        legend: {
-          position: 'top',
-          labels: {
-            usePointStyle: true
-          }
-        },
-        tooltip: {
-          callbacks: {
-            label: c => c.dataset.label + ': ' + (c.parsed.y === null ? '-' : c.parsed.y.toFixed(1) + '%')
-          }
-        }
-      },
-      scales: {
-        y: {
           ticks: {
             callback: v => v.toFixed(0) + '%'
           }
