@@ -246,10 +246,26 @@ tr.selected td{background:#eaf0fa;}
 </div>
 
 <script>
-const REV = {
-  "months": ["May 2024", "Jun 2024", "Jul 2024", "Aug 2024", "Sep 2024", "Oct 2024", "Nov 2024", "Dec 2024", "Jan 2025", "Feb 2025", "Mar 2025", "Apr 2025", "May 2025", "Jun 2025", "Jul 2025", "Aug 2025", "Sep 2025", "Oct 2025", "Nov 2025", "Dec 2025", "Jan 2026", "Feb 2026", "Mar 2026", "Apr 2026", "May 2026", "Jun 2026", "Jul 2026"],
-  "franchises": []
-};
+function generateMonthLabels(startLabel, endDate) {
+    endDate = endDate || new Date();
+    var MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    var parts = startLabel.split(' ');
+    var y = parseInt(parts[1], 10);
+    var m = MONTH_NAMES.indexOf(parts[0]);
+    var endY = endDate.getFullYear();
+    var endM = endDate.getMonth();
+    var out = [];
+    while (y < endY || (y === endY && m <= endM)) {
+          out.push(MONTH_NAMES[m] + ' ' + y);
+          m++;
+          if (m === 12) { m = 0; y++; }
+    }
+    return out;
+}
+  const REV = {
+      "months": generateMonthLabels("May 2024"),
+      "franchises": []
+  };
 const SKU = {
   "months": ["May 2024", "Jun 2024", "Jul 2024", "Aug 2024", "Sep 2024", "Oct 2024", "Nov 2024", "Dec 2024", "Jan 2025", "Feb 2025", "Mar 2025", "Apr 2025", "May 2025", "Jun 2025", "Jul 2025", "Aug 2025", "Sep 2025", "Oct 2025", "Nov 2025", "Dec 2025", "Jan 2026", "Feb 2026", "Mar 2026", "Apr 2026", "May 2026", "Jun 2026", "Jul 2026"],
   "skus": [{
