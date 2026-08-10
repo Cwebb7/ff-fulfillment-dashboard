@@ -115,7 +115,7 @@ tr.selected td{background:#eaf0fa;}
       <button class="tab-btn" data-view="revenue">Franchise Revenue</button>
       <button class="tab-btn" data-view="pricing">SKU Pricing Trends</button>
       <button class="tab-btn" data-view="margin">Margin Analysis</button>
-      <button class="tab-btn" data-view="income">Income Statement</button>
+      <button class="tab-btn" data-view="income">Income Statement</button><button class="tab-btn" data-view="gm">RAE GM FF</button>
     </div>
   </div>
 
@@ -242,7 +242,7 @@ tr.selected td{background:#eaf0fa;}
     </div>
   </div>
 
-  <div class="footer">Franchise Fulfillment Dashboard &middot; Franchise revenue, SKU pricing (Franchise price level), and franchise-level margin analysis (Revenue/COGS/GM%) are live from NetSuite &middot; Section/Luna-cost-benchmark breakdown is a separate, still-pending data source</div>
+  <div class="view" id="view-gm"><div class="toolbar"><input type="text" id="gm-search" placeholder="Search SKU or product name..."><div class="grp"><label>Category</label><select id="gm-category"><option value="">All</option></select></div><div class="grp"><label>Subcategory</label><select id="gm-subcategory"><option value="">All</option></select></div><div class="grp"><label>Type</label><select id="gm-type"><option value="">All</option></select></div><button class="clear-btn" id="gm-clear-btn">Clear filters</button><div class="result-count" id="gm-count"></div></div><div class="table-card"><div class="hint">Loading RAE GM FF data from NetSuite...</div><table id="tbl-gm"><thead></thead><tbody></tbody></table><div class="pagination" id="gm-pagination"></div></div></div><div class="footer">Franchise Fulfillment Dashboard &middot; Franchise revenue, SKU pricing (Franchise price level), and franchise-level margin analysis (Revenue/COGS/GM%) are live from NetSuite &middot; Section/Luna-cost-benchmark breakdown is a separate, still-pending data source</div>
 </div>
 
 <script>
@@ -10013,7 +10013,7 @@ async function loadLiveIncome() {
 }
 
 // ============================================================
-// INIT
+const GM={rows:[],loaded:false,sortKey:'sku',sortDir:'asc',filterText:'',filterCategory:'',filterSubcategory:'',filterType:'',page:1,pageSize:50};function gmFilteredSorted(){const text=GM.filterText.trim().toLowerCase();let rows=GM.rows.filter(r=>{if(text&&!((r.sku||'').toLowerCase().includes(text)||(r.product||'').toLowerCase().includes(text)))return false;if(GM.filterCategory&&r.category!==GM.filterCategory)return false;if(GM.filterSubcategory&&r.subcategory!==GM.filterSubcategory)return false;if(GM.filterType&&r.type!==GM.filterType)return false;return true;});const key=GM.sortKey;const dir=GM.sortDir==='asc'?1:-1;rows=rows.slice().sort((a,b)=>{const av=a[key],bv=b[key];if(av==null&&bv==null)return 0;if(av==null)return 1;if(bv==null)return -1;if(typeof av==='number'&&typeof bv==='number')return(av-bv)*dir;return String(av).localeCompare(String(bv))*dir;});return rows;}function renderGm(){const all=gmFilteredSorted();document.getElementById('gm-count').textContent=all.length+' SKUs';const totalPages=Math.max(1,Math.ceil(all.length/GM.pageSize));GM.page=Math.min(GM.page,totalPages);const start=(GM.page-1)*GM.pageSize;const pageRows=all.slice(start,start+GM.pageSize);const cols=[{key:'sku',label:'SKU'},{key:'product',label:'Product'},{key:'category',label:'Category'},{key:'subcategory',label:'Subcategory'},{key:'type',label:'Type'},{key:'price',label:'Franchise Price'},{key:'avgcost',label:'Avg Cost'},{key:'gmDollar',label:'GM Dollar'},{key:'gmPct',label:'GM Percent'}];const thead=document.querySelector('#tbl-gm thead');thead.innerHTML='<tr>'+cols.map(c=>'<th data-key="'+c.key+'" class="'+(GM.sortKey===c.key?'sorted '+GM.sortDir:'')+'">'+c.label+'</th>').join('')+'</tr>';thead.querySelectorAll('th').forEach(th=>{th.addEventListener('click',()=>{const key=th.dataset.key;if(GM.sortKey===key){GM.sortDir=GM.sortDir==='asc'?'desc':'asc';}else{GM.sortKey=key;GM.sortDir='asc';}renderGm();});});const tbody=document.querySelector('#tbl-gm tbody');tbody.innerHTML=pageRows.map(r=>'<tr>'+'<td>'+(r.sku||'')+'</td>'+'<td>'+(r.product||'')+'</td>'+'<td>'+(r.category||'')+'</td>'+'<td>'+(r.subcategory||'')+'</td>'+'<td>'+(r.type||'')+'</td>'+'<td>'+fmt(r.price,'currency')+'</td>'+'<td>'+fmt(r.avgcost,'currency')+'</td>'+'<td>'+fmt(r.gmDollar,'currency')+'</td>'+'<td>'+(r.gmPct==null?'-':(r.gmPct*100).toFixed(1)+'%')+'</td>'+'</tr>').join('');const pagination=document.getElementById('gm-pagination');pagination.innerHTML='<span>Page '+GM.page+' of '+totalPages+'</span>'+'<span>'+'<button id="gm-prev-btn" '+(GM.page<=1?'disabled':'')+'>Previous</button>'+'<button id="gm-next-btn" '+(GM.page>=totalPages?'disabled':'')+'>Next</button>'+'</span>';const prevBtn=document.getElementById('gm-prev-btn');const nextBtn=document.getElementById('gm-next-btn');if(prevBtn)prevBtn.addEventListener('click',()=>{GM.page--;renderGm();});if(nextBtn)nextBtn.addEventListener('click',()=>{GM.page++;renderGm();});}function populateGmFilterOptions(){const cats=[...new Set(GM.rows.map(r=>r.category).filter(Boolean))].sort();const subs=[...new Set(GM.rows.map(r=>r.subcategory).filter(Boolean))].sort();const types=[...new Set(GM.rows.map(r=>r.type).filter(Boolean))].sort();const catSel=document.getElementById('gm-category');const subSel=document.getElementById('gm-subcategory');const typeSel=document.getElementById('gm-type');catSel.innerHTML='<option value="">All</option>'+cats.map(c=>'<option value="'+c+'">'+c+'</option>').join('');subSel.innerHTML='<option value="">All</option>'+subs.map(c=>'<option value="'+c+'">'+c+'</option>').join('');typeSel.innerHTML='<option value="">All</option>'+types.map(c=>'<option value="'+c+'">'+c+'</option>').join('');}function initGmControls(){document.getElementById('gm-search').addEventListener('input',(e)=>{GM.filterText=e.target.value;GM.page=1;renderGm();});document.getElementById('gm-category').addEventListener('change',(e)=>{GM.filterCategory=e.target.value;GM.page=1;renderGm();});document.getElementById('gm-subcategory').addEventListener('change',(e)=>{GM.filterSubcategory=e.target.value;GM.page=1;renderGm();});document.getElementById('gm-type').addEventListener('change',(e)=>{GM.filterType=e.target.value;GM.page=1;renderGm();});document.getElementById('gm-clear-btn').addEventListener('click',()=>{GM.filterText='';GM.filterCategory='';GM.filterSubcategory='';GM.filterType='';document.getElementById('gm-search').value='';document.getElementById('gm-category').value='';document.getElementById('gm-subcategory').value='';document.getElementById('gm-type').value='';GM.page=1;renderGm();});}async function loadLiveGm(){const hint=document.querySelector('#view-gm .hint');try{const d=await callRESTlet({type:'gm'},'sku');if(d&&d.error)throw new Error(d.error);const rows=(d.rows||[]).map(r=>{const cls=parseSkuClassFull(r.classfull);const price=r.price!=null?Number(r.price):null;const avgcost=r.avgcost!=null?Number(r.avgcost):null;const gmDollar=(price!=null&&avgcost!=null)?price-avgcost:null;const gmPct=(gmDollar!=null&&price)?gmDollar/price:null;return{sku:r.sku||'',product:r.itemname||'',category:cls.category,subcategory:cls.subcategory,type:cls.type,price,avgcost,gmDollar,gmPct};});GM.rows=rows;GM.loaded=true;populateGmFilterOptions();renderGm();if(hint)hint.textContent='Live from NetSuite (item master Average Cost + Franchise price level) via the FF SKU Pricing RESTlet, type=gm - '+rows.length+' SKUs. GM Dollar = Franchise Price minus Avg Cost. GM Percent = GM Dollar divided by Franchise Price.';}catch(e){console.warn('Live GM fetch failed:',e.message);if(hint)hint.textContent='RAE GM FF live feed unavailable: '+e.message;}}// INIT
 // ============================================================
 initOverviewControls();
 renderOverview();
@@ -10023,7 +10023,7 @@ initSkuControls();
 renderSku();
 initMarginLiveControls();
 renderMarginLive();
-initIncomeControls();
+initIncomeControls();initGmControls();
 
 // Attempt a live NetSuite refresh on load. There is no cached fallback data
 // anymore — if this fails, Overview/Franchise Revenue show no data and the
@@ -10031,6 +10031,7 @@ initIncomeControls();
 loadLiveRevenue();
 loadLiveSkuPricing();
 loadLiveIncome();
+  loadLiveGm();
 </script>
 </body>
 </html>
