@@ -1,0 +1,23 @@
+@import "tailwindcss";
+
+@font-face { font-family: "Sofia Pro"; src: url("/fonts/SofiaPro-Regular.otf") format("opentype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "The Barethos"; src: url("/fonts/Barethos.otf") format("opentype"); font-weight: 400; font-style: normal; font-display: swap; }
+
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Sofia Pro', system-ui, sans-serif;
+    background: #1A1410;
+    color: #fff;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  #root { width: 100%; min-height: 100svh; }
+  a:focus-visible { outline: 3px solid #F6C813; outline-offset: 3px; }
+}
