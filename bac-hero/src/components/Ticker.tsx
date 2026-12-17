@@ -56,7 +56,9 @@ export default function Ticker() {
       {items.map((m, i) => (
         <span key={i} style={{ display: 'inline-flex', alignItems: 'center', gap: '28px', paddingRight: '28px', whiteSpace: 'nowrap' }}>
           <span>{m}</span>
-          <span aria-hidden style={{ color: C.yellow }}>✦</span>
+          <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={C.yellow} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ flex: '0 0 auto' }}>
+            <path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9z" /><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17" /><path d="M8 3v3M12 3v3" />
+          </svg>
         </span>
       ))}
     </div>

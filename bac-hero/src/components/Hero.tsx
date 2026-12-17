@@ -1,27 +1,12 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { motion } from 'framer-motion'
 import { C, F, LINKS } from '../brand'
-
-type Seller = { title: string; url: string; image: string; price: string }
 
 const fade = (delay: number, y = 16) => ({
   initial: { opacity: 0, y },
   animate: { opacity: 1, y: 0 },
   transition: { duration: 0.8, delay, ease: 'easeOut' as const },
 })
-
-// Live feed (Netlify function) first, then the snapshot file.
-async function loadTopSellers(): Promise<Seller[]> {
-  for (const url of ['/.netlify/functions/top-sellers', '/top-sellers.json']) {
-    try {
-      const r = await fetch(url, { cache: 'no-cache' })
-      if (!r.ok) continue
-      const j = await r.json()
-      if (Array.isArray(j.items) && j.items.length) return j.items.slice(0, 3)
-    } catch { /* try next */ }
-  }
-  return []
-}
 
 const BagIcon = () => (
   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -54,13 +39,10 @@ function PathCard({ href, label, color, hover, icon, note, noteHref }: { href: s
 }
 
 export default function Hero() {
-  const [sellers, setSellers] = useState<Seller[]>([])
-  useEffect(() => { loadTopSellers().then(setSellers) }, [])
-
   return (
-    <section style={{ position: 'relative', width: '100%', minHeight: 'max(100svh, 820px)', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+    <section style={{ position: 'relative', width: '100%', minHeight: 'max(100svh, 700px)', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
       <video style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} src="/hero.mp4" autoPlay muted loop playsInline />
-      <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to bottom, rgba(255,250,240,0.42) 0%, rgba(255,250,240,0.18) 38%, transparent 55%, rgba(26,20,16,0.35) 76%, rgba(26,20,16,0.75) 100%)' }} />
+      <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to bottom, rgba(255,250,240,0.42) 0%, rgba(255,250,240,0.18) 38%, transparent 60%, rgba(26,20,16,0.18) 100%)' }} />
       <div style={{ position: 'absolute', top: '10%', left: '50%', transform: 'translateX(-50%)', width: 'min(1100px, 100%)', height: '70%', background: 'radial-gradient(ellipse at 50% 50%, rgba(255,250,240,0.68) 0%, rgba(255,250,240,0.35) 45%, transparent 74%)', pointerEvents: 'none' }} />
 
       <div style={{ position: 'relative', zIndex: 10, flex: '1 0 auto', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', padding: 'max(17vh, 140px) 24px 32px' }}>
@@ -101,34 +83,6 @@ export default function Hero() {
           />
         </motion.div>
       </div>
-
-      {/* What customers are buying */}
-      {sellers.length > 0 && (
-        <motion.div {...fade(0.7)} style={{ position: 'relative', zIndex: 10, padding: '18px 24px 26px', textAlign: 'center' }}>
-          <p style={{ margin: '0 0 12px', fontFamily: F.headline, fontSize: '13px', fontWeight: 700, letterSpacing: '0.22em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.85)' }}>
-            What our customers are buying <span style={{ color: C.yellow }}>· Top sellers this week</span>
-          </p>
-          <div style={{ display: 'flex', justifyContent: 'center', gap: '14px', flexWrap: 'wrap', maxWidth: '980px', margin: '0 auto' }}>
-            {sellers.map((s, i) => (
-              <motion.a
-                key={s.url}
-                href={s.url}
-                whileHover={{ y: -3 }}
-                style={{ flex: '1 1 260px', maxWidth: '310px', display: 'flex', alignItems: 'center', gap: '12px', padding: '10px 14px 10px 10px', borderRadius: '12px', background: 'rgba(26,20,16,0.45)', border: '1px solid rgba(255,255,255,0.18)', backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)', textAlign: 'left', textDecoration: 'none' }}
-              >
-                <span style={{ position: 'relative', flex: '0 0 auto' }}>
-                  <img src={s.image} alt="" width={58} height={58} loading="lazy" style={{ width: '58px', height: '58px', objectFit: 'cover', borderRadius: '8px', background: C.cream, display: 'block' }} />
-                  <span style={{ position: 'absolute', top: '-6px', left: '-6px', width: '22px', height: '22px', borderRadius: '50%', background: C.yellow, color: C.ink, fontFamily: F.headline, fontWeight: 800, fontSize: '13px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{i + 1}</span>
-                </span>
-                <span style={{ minWidth: 0 }}>
-                  <span className="clamp-2" style={{ fontFamily: F.body, fontSize: '14px', lineHeight: 1.3, color: '#fff' }}>{s.title}</span>
-                  <span style={{ display: 'block', marginTop: '4px', fontFamily: F.headline, fontSize: '14px', fontWeight: 700, letterSpacing: '0.04em', color: C.cream }}>${s.price} · Shop now →</span>
-                </span>
-              </motion.a>
-            ))}
-          </div>
-        </motion.div>
-      )}
     </section>
   )
 }
