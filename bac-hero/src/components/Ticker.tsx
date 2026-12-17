@@ -61,7 +61,11 @@ function SkyIcon({ sky }: { sky: Sky }) {
   )
 }
 
-async function fetchKona(): Promise<Weather | null> {
+const label = (f: number, d: string, sky: Sky): Weather =>
+  ({ text: `Right now in Kona, HI: ${Math.round(f)}°F${d && d.length <= 24 ? ` · ${d}` : ''}`, sky })
+
+// 1) Measured reading from the Kona airport station, if it reported a temperature recently.
+async function fromStation(): Promise<Weather | null> {
   const res = await fetch(NWS_URL)
   if (!res.ok) return null
   const j = await res.json()
@@ -73,9 +77,34 @@ async function fetchKona(): Promise<Weather | null> {
     if (Date.now() - Date.parse(p.timestamp) > MAX_AGE_MS) return null
     const f = p.temperature?.unitCode?.endsWith('degF') ? v : v * 9 / 5 + 32
     const d = (p.textDescription ?? '').trim()
-    return { text: `Right now in Kona, HI: ${Math.round(f)}°F${d && d.length <= 24 ? ` · ${d}` : ''}`, sky: skyFrom(d, isNight(p.icon, p.timestamp)) }
+    return label(f, d, skyFrom(d, isNight(p.icon, p.timestamp)))
   }
   return null
+}
+
+// 2) Fallback: NWS hourly forecast for Kailua-Kona, current hour (the station often skips temperature).
+const NWS_HOURLY = 'https://api.weather.gov/gridpoints/HFO/232,70/forecast/hourly'
+type Period = { startTime: string; endTime: string; temperature: number; temperatureUnit: string; isDaytime: boolean; shortForecast: string }
+
+async function fromForecast(): Promise<Weather | null> {
+  const res = await fetch(NWS_HOURLY)
+  if (!res.ok) return null
+  const j = await res.json()
+  const periods: Period[] = j?.properties?.periods ?? []
+  const now = Date.now()
+  const p = periods.find((x) => Date.parse(x.startTime) <= now && now < Date.parse(x.endTime))
+  if (!p || typeof p.temperature !== 'number') return null
+  const f = p.temperatureUnit === 'C' ? p.temperature * 9 / 5 + 32 : p.temperature
+  const d = (p.shortForecast ?? '').trim()
+  return label(f, d, skyFrom(d, !p.isDaytime))
+}
+
+async function fetchKona(): Promise<Weather | null> {
+  try {
+    const w = await fromStation()
+    if (w) return w
+  } catch { /* fall through */ }
+  return fromForecast()
 }
 
 export const TICKER_HEIGHT = 36
