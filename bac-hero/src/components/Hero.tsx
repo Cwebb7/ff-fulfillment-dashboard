@@ -20,7 +20,7 @@ export default function Hero() {
       <video style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} src="/hero.mp4" autoPlay muted loop playsInline />
       {/* Overlays: light wash at top for dark text, deeper ink at bottom for the review strip */}
       <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to bottom, rgba(255,250,240,0.42) 0%, rgba(255,250,240,0.18) 38%, transparent 55%, rgba(26,20,16,0.35) 78%, rgba(26,20,16,0.72) 100%)' }} />
-      <div style={{ position: 'absolute', top: '8%', left: '50%', transform: 'translateX(-50%)', width: 'min(1100px, 100%)', height: '62%', background: 'radial-gradient(ellipse at 50% 50%, rgba(255,250,240,0.55) 0%, rgba(255,250,240,0.25) 45%, transparent 72%)', pointerEvents: 'none' }} />
+      <div style={{ position: 'absolute', top: '8%', left: '50%', transform: 'translateX(-50%)', width: 'min(1100px, 100%)', height: '70%', background: 'radial-gradient(ellipse at 50% 50%, rgba(255,250,240,0.68) 0%, rgba(255,250,240,0.35) 45%, transparent 74%)', pointerEvents: 'none' }} />
 
       {/* Top-anchored content */}
       <div style={{ position: 'relative', zIndex: 10, height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', padding: '15vh 24px 0' }}>
