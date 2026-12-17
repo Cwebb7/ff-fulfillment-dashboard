@@ -36,7 +36,7 @@ const CupIcon = () => (
 
 function PathCard({ href, label, color, hover, icon, note, noteHref }: { href: string; label: string; color: string; hover: string; icon: ReactNode; note: string; noteHref: string }) {
   return (
-    <div style={{ flex: '1 1 0', width: '100%', maxWidth: '330px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px', padding: '18px 20px 16px', borderRadius: '14px', background: 'rgba(255,255,255,0.25)', border: '1px solid rgba(255,255,255,0.45)', backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)', boxShadow: '0 6px 20px rgba(26,20,16,0.08)' }}>
+    <div style={{ flex: '1 1 0', width: '100%', maxWidth: '330px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px', padding: '18px 20px 16px', borderRadius: '14px', background: 'rgba(255,255,255,0.10)', border: '1px solid rgba(255,255,255,0.35)', backdropFilter: 'blur(4px)', WebkitBackdropFilter: 'blur(4px)', boxShadow: '0 4px 16px rgba(26,20,16,0.06)' }}>
       <motion.a
         href={href}
         whileHover={{ scale: 1.04, backgroundColor: hover }}
