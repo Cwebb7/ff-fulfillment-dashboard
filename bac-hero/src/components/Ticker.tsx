@@ -3,28 +3,28 @@ import { C, F } from '../brand'
 
 type Announcements = { messages: string[]; showKonaWeather: boolean }
 
-// Kailua-Kona, HI
-const KONA = { lat: 19.64, lon: -155.99 }
+// Live Kona weather from the National Weather Service (free, open data, no key).
+// Station PHKO = Kona International Airport. Recent observations, newest first.
+const NWS_URL = 'https://api.weather.gov/stations/PHKO/observations?limit=6'
+const MAX_AGE_MS = 3 * 60 * 60 * 1000 // ignore readings older than 3 hours
 
-function describe(code: number): string {
-  if (code === 0) return 'Sunny'
-  if (code <= 2) return 'Partly cloudy'
-  if (code === 3) return 'Cloudy'
-  if (code <= 48) return 'Foggy'
-  if (code <= 67 || (code >= 80 && code <= 82)) return 'Showers'
-  if (code >= 95) return 'Thunderstorms'
-  return ''
-}
+type NwsObs = { properties?: { timestamp?: string; textDescription?: string; temperature?: { value: number | null; unitCode?: string } } }
 
 async function fetchKona(): Promise<string | null> {
-  const url = `https://api.open-meteo.com/v1/forecast?latitude=${KONA.lat}&longitude=${KONA.lon}&current=temperature_2m,weather_code&temperature_unit=fahrenheit&timezone=Pacific%2FHonolulu`
-  const res = await fetch(url)
+  const res = await fetch(NWS_URL)
   if (!res.ok) return null
   const j = await res.json()
-  const t = j?.current?.temperature_2m
-  if (typeof t !== 'number') return null
-  const d = describe(j.current.weather_code)
-  return `Right now in Kona, HI: ${Math.round(t)}°F${d ? ` · ${d}` : ''}`
+  const obs: NwsObs[] = Array.isArray(j?.features) ? j.features : []
+  for (const o of obs) {
+    const p = o.properties
+    const v = p?.temperature?.value
+    if (typeof v !== 'number' || !p?.timestamp) continue
+    if (Date.now() - Date.parse(p.timestamp) > MAX_AGE_MS) return null
+    const f = p.temperature?.unitCode?.endsWith('degF') ? v : v * 9 / 5 + 32
+    const d = (p.textDescription ?? '').trim()
+    return `Right now in Kona, HI: ${Math.round(f)}°F${d && d.length <= 24 ? ` · ${d}` : ''}`
+  }
+  return null
 }
 
 export const TICKER_HEIGHT = 36
