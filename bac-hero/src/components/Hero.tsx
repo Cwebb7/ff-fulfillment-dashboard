@@ -36,7 +36,7 @@ const CupIcon = () => (
 
 function PathCard({ href, label, color, hover, icon, note, noteHref }: { href: string; label: string; color: string; hover: string; icon: ReactNode; note: string; noteHref: string }) {
   return (
-    <div style={{ flex: '1 1 0', width: '100%', maxWidth: '330px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px', padding: '18px 20px 16px', borderRadius: '14px', background: 'rgba(255,255,255,0.62)', border: '1px solid rgba(255,255,255,0.8)', backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)', boxShadow: '0 10px 30px rgba(26,20,16,0.14)' }}>
+    <div style={{ flex: '1 1 0', width: '100%', maxWidth: '330px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px', padding: '18px 20px 16px', borderRadius: '14px', background: 'rgba(255,255,255,0.25)', border: '1px solid rgba(255,255,255,0.45)', backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)', boxShadow: '0 6px 20px rgba(26,20,16,0.08)' }}>
       <motion.a
         href={href}
         whileHover={{ scale: 1.04, backgroundColor: hover }}
@@ -46,7 +46,7 @@ function PathCard({ href, label, color, hover, icon, note, noteHref }: { href: s
         {icon}
         {label}
       </motion.a>
-      <a href={noteHref} style={{ fontFamily: F.body, fontSize: '13px', lineHeight: 1.4, color: C.ink700, textAlign: 'center', textDecoration: 'none' }}>
+      <a href={noteHref} style={{ fontFamily: F.body, fontSize: '13px', lineHeight: 1.4, fontWeight: 600, color: C.ink, textAlign: 'center', textDecoration: 'none', textShadow: '0 0 8px rgba(255,250,240,0.9), 0 0 2px rgba(255,250,240,0.9)' }}>
         {note}
       </a>
     </div>

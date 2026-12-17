@@ -1,7 +1,8 @@
 {
   "_howToEdit": "Edit the messages list below, save, and redeploy. Each message scrolls across the top bar. Set showKonaWeather to false to hide the live Kona temperature.",
   "messages": [
-    "Free shipping over $75"
+    "Free shipping over $75",
+    "Order your drink online and pick up in the cafe"
   ],
   "showKonaWeather": true
 }
