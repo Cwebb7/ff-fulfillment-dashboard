@@ -6,7 +6,7 @@ const navLinks = [
   { label: 'Shop Online', href: LINKS.shop },
   { label: 'Subscriptions', href: LINKS.subscriptions },
   { label: 'Our Cafes', href: LINKS.cafes },
-  { label: 'Our Story', href: LINKS.story },
+  { label: 'Own a Bad Ass Cafe', href: LINKS.franchise },
 ]
 const LINK_COLOR = 'rgba(26,20,16,0.78)'
 

@@ -1,9 +1,7 @@
 {
   "_howToEdit": "Edit the messages list below, save, and redeploy. Each message scrolls across the top bar. Set showKonaWeather to false to hide the live Kona temperature.",
   "messages": [
-    "Free shipping over $75",
-    "Every subscription order of 2 bags or more ships free always",
-    "Order ahead online and pick up at your local Bad Ass Coffee cafe"
+    "Free shipping over $75"
   ],
   "showKonaWeather": true
 }

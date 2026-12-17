@@ -45,8 +45,11 @@ export default function Ticker() {
     return () => clearInterval(id)
   }, [ann?.showKonaWeather])
 
-  const items = [...(ann?.messages ?? []), ...(weather ? [weather] : [])]
-  if (!items.length) return null
+  const base = [...(ann?.messages ?? []), ...(weather ? [weather] : [])]
+  if (!base.length) return null
+  // Repeat short lists so one row is always wider than the screen (no gap while scrolling).
+  const reps = Math.max(1, Math.ceil(10 / base.length))
+  const items = Array.from({ length: reps }, () => base).flat()
 
   const row = (hidden: boolean) => (
     <div className="ticker-row" aria-hidden={hidden || undefined}>
@@ -66,7 +69,7 @@ export default function Ticker() {
       className="ticker"
       style={{ position: 'fixed', top: 0, left: 0, right: 0, zIndex: 60, height: `${TICKER_HEIGHT}px`, background: C.teal900, color: C.cream, fontFamily: F.headline, fontSize: '14px', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', overflow: 'hidden', display: 'flex', alignItems: 'center' }}
     >
-      <div className="ticker-track">
+      <div className="ticker-track" style={{ animationDuration: `${items.length * 7}s` }}>
         {row(false)}
         {row(true)}
       </div>
