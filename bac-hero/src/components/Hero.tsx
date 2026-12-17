@@ -73,7 +73,7 @@ export default function Hero() {
         </motion.h1>
 
         <motion.p {...fade(0.34)} style={{ margin: '18px 0 0', maxWidth: '500px', fontFamily: F.body, fontSize: '16px', lineHeight: 1.55, color: C.ink700 }}>
-          Signature blends, flavored favorites and 100% Hawaiian coffees, roasted and shipped to your door.
+          Bad Ass Signature Blends, Island Inspired Flavored Favorites and 100% Hawaiian Coffees, roasted and shipped to your door or drop in and pick up a bag at your local cafe.
         </motion.p>
 
         {/* Two separate experiences: online vs. cafes */}
