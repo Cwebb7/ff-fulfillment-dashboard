@@ -1,17 +1,18 @@
 import { motion } from 'framer-motion'
 import { C, F, LINKS } from '../brand'
+import { TICKER_HEIGHT } from './Ticker'
 
 const navLinks = [
-  { label: 'Shop Coffee', href: LINKS.shop },
+  { label: 'Shop Online', href: LINKS.shop },
   { label: 'Subscriptions', href: LINKS.subscriptions },
-  { label: 'Find a Store', href: LINKS.stores },
+  { label: 'Our Cafes', href: LINKS.cafes },
   { label: 'Our Story', href: LINKS.story },
 ]
 const LINK_COLOR = 'rgba(26,20,16,0.78)'
 
 export default function Navbar() {
   return (
-    <div style={{ position: 'fixed', top: '18px', left: 0, right: 0, zIndex: 50, display: 'flex', justifyContent: 'center', padding: '0 20px' }}>
+    <div style={{ position: 'fixed', top: `${TICKER_HEIGHT + 14}px`, left: 0, right: 0, zIndex: 50, display: 'flex', justifyContent: 'center', padding: '0 20px' }}>
       <motion.nav
         initial={{ opacity: 0, y: -16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: 'easeOut' }}
         style={{

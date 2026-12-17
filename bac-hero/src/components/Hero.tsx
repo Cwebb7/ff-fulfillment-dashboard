@@ -1,12 +1,8 @@
+import { useEffect, useState, type ReactNode } from 'react'
 import { motion } from 'framer-motion'
 import { C, F, LINKS } from '../brand'
 
-// TODO: replace with real customer reviews (quote + name + source). Never invent these.
-const reviews = [
-  { quote: '[REAL REVIEW HERE]', name: '[Customer name]', source: '[Source]' },
-  { quote: '[REAL REVIEW HERE]', name: '[Customer name]', source: '[Source]' },
-  { quote: '[REAL REVIEW HERE]', name: '[Customer name]', source: '[Source]' },
-]
+type Seller = { title: string; url: string; image: string; price: string }
 
 const fade = (delay: number, y = 16) => ({
   initial: { opacity: 0, y },
@@ -14,90 +10,125 @@ const fade = (delay: number, y = 16) => ({
   transition: { duration: 0.8, delay, ease: 'easeOut' as const },
 })
 
-export default function Hero() {
+// Live feed (Netlify function) first, then the snapshot file.
+async function loadTopSellers(): Promise<Seller[]> {
+  for (const url of ['/.netlify/functions/top-sellers', '/top-sellers.json']) {
+    try {
+      const r = await fetch(url, { cache: 'no-cache' })
+      if (!r.ok) continue
+      const j = await r.json()
+      if (Array.isArray(j.items) && j.items.length) return j.items.slice(0, 3)
+    } catch { /* try next */ }
+  }
+  return []
+}
+
+const BagIcon = () => (
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <path d="M6 7h12l1 13H5L6 7z" /><path d="M9 7V5a3 3 0 0 1 6 0v2" />
+  </svg>
+)
+const CupIcon = () => (
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9z" /><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17" /><path d="M8 3v3M12 3v3" />
+  </svg>
+)
+
+function PathCard({ href, label, color, hover, icon, note, noteHref }: { href: string; label: string; color: string; hover: string; icon: ReactNode; note: string; noteHref: string }) {
   return (
-    <section style={{ position: 'relative', width: '100%', height: '100vh', minHeight: '640px', overflow: 'hidden' }}>
+    <div style={{ flex: '1 1 0', width: '100%', maxWidth: '330px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px', padding: '18px 20px 16px', borderRadius: '14px', background: 'rgba(255,255,255,0.62)', border: '1px solid rgba(255,255,255,0.8)', backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)', boxShadow: '0 10px 30px rgba(26,20,16,0.14)' }}>
+      <motion.a
+        href={href}
+        whileHover={{ scale: 1.04, backgroundColor: hover }}
+        whileTap={{ scale: 0.97 }}
+        style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '10px', width: '100%', padding: '14px 22px', borderRadius: '8px', fontFamily: F.headline, fontSize: '19px', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#fff', textDecoration: 'none', background: color, boxShadow: `0 6px 18px ${color}55` }}
+      >
+        {icon}
+        {label}
+      </motion.a>
+      <a href={noteHref} style={{ fontFamily: F.body, fontSize: '13px', lineHeight: 1.4, color: C.ink700, textAlign: 'center', textDecoration: 'none' }}>
+        {note}
+      </a>
+    </div>
+  )
+}
+
+export default function Hero() {
+  const [sellers, setSellers] = useState<Seller[]>([])
+  useEffect(() => { loadTopSellers().then(setSellers) }, [])
+
+  return (
+    <section style={{ position: 'relative', width: '100%', minHeight: 'max(100svh, 820px)', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
       <video style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} src="/hero.mp4" autoPlay muted loop playsInline />
-      {/* Overlays: light wash at top for dark text, deeper ink at bottom for the review strip */}
-      <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to bottom, rgba(255,250,240,0.42) 0%, rgba(255,250,240,0.18) 38%, transparent 55%, rgba(26,20,16,0.35) 78%, rgba(26,20,16,0.72) 100%)' }} />
-      <div style={{ position: 'absolute', top: '8%', left: '50%', transform: 'translateX(-50%)', width: 'min(1100px, 100%)', height: '70%', background: 'radial-gradient(ellipse at 50% 50%, rgba(255,250,240,0.68) 0%, rgba(255,250,240,0.35) 45%, transparent 74%)', pointerEvents: 'none' }} />
+      <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to bottom, rgba(255,250,240,0.42) 0%, rgba(255,250,240,0.18) 38%, transparent 55%, rgba(26,20,16,0.35) 76%, rgba(26,20,16,0.75) 100%)' }} />
+      <div style={{ position: 'absolute', top: '10%', left: '50%', transform: 'translateX(-50%)', width: 'min(1100px, 100%)', height: '70%', background: 'radial-gradient(ellipse at 50% 50%, rgba(255,250,240,0.68) 0%, rgba(255,250,240,0.35) 45%, transparent 74%)', pointerEvents: 'none' }} />
 
-      {/* Top-anchored content */}
-      <div style={{ position: 'relative', zIndex: 10, height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', padding: '15vh 24px 0' }}>
-        <motion.span
-          {...fade(0.1, 10)}
-          style={{ display: 'inline-flex', alignItems: 'center', padding: '6px 14px', borderRadius: '999px', background: 'rgba(255,255,255,0.55)', border: '1px solid rgba(255,255,255,0.7)', backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)', fontFamily: F.headline, fontSize: '12px', fontWeight: 700, letterSpacing: '0.22em', textTransform: 'uppercase', color: C.teal900, marginBottom: '14px' }}
-        >
-          Born in Hawaii
-        </motion.span>
-
-        <motion.p
-          {...fade(0.18, 12)}
-          style={{ fontFamily: F.script, fontSize: 'clamp(1.6rem, 3vw, 2.4rem)', lineHeight: 1.1, color: C.rust600, margin: '0 0 2px' }}
-        >
+      <div style={{ position: 'relative', zIndex: 10, flex: '1 0 auto', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', padding: 'max(17vh, 140px) 24px 32px' }}>
+        <motion.p {...fade(0.1, 12)} style={{ fontFamily: F.script, fontSize: 'clamp(1.6rem, 3vw, 2.4rem)', lineHeight: 1.1, color: C.rust600, margin: '0 0 2px' }}>
           Aloha, coffee lover
         </motion.p>
 
-        <motion.h1
-          {...fade(0.26, 22)}
-          style={{ margin: 0, fontFamily: F.headline, fontWeight: 800, fontSize: 'clamp(2.6rem, 6.4vw, 5rem)', lineHeight: 0.95, letterSpacing: '0.01em', textTransform: 'uppercase', color: C.ink }}
-        >
+        <motion.h1 {...fade(0.2, 22)} style={{ margin: 0, fontFamily: F.headline, fontWeight: 800, fontSize: 'clamp(2.6rem, 6.4vw, 5rem)', lineHeight: 0.95, letterSpacing: '0.01em', textTransform: 'uppercase', color: C.ink }}>
           Bold coffee.<br />Bad Ass attitude.
         </motion.h1>
 
-        <motion.p
-          {...fade(0.4)}
-          style={{ margin: '18px 0 0', maxWidth: '480px', fontFamily: F.body, fontSize: '16px', lineHeight: 1.55, color: C.ink700 }}
-        >
-          Signature blends, flavored favorites and 100% Maui coffee, roasted and shipped to your door.
+        <motion.p {...fade(0.34)} style={{ margin: '18px 0 0', maxWidth: '500px', fontFamily: F.body, fontSize: '16px', lineHeight: 1.55, color: C.ink700 }}>
+          Signature blends, flavored favorites and 100% Hawaiian coffees, roasted and shipped to your door.
         </motion.p>
 
-        <motion.div {...fade(0.54)} style={{ display: 'flex', alignItems: 'center', gap: '13px', marginTop: '28px', flexWrap: 'wrap', justifyContent: 'center' }}>
-          <motion.a
+        {/* Two separate experiences: online vs. cafes */}
+        <motion.div {...fade(0.48)} className="flex flex-col sm:flex-row items-center sm:items-stretch" style={{ justifyContent: 'center', gap: '14px', marginTop: '28px', width: '100%', maxWidth: '760px' }}>
+          <PathCard
             href={LINKS.shop}
-            whileHover={{ scale: 1.04, backgroundColor: C.teal900 }}
-            whileTap={{ scale: 0.97 }}
-            style={{ padding: '14px 28px', borderRadius: '8px', fontFamily: F.headline, fontSize: '18px', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#fff', textDecoration: 'none', background: C.teal500, boxShadow: '0 6px 20px rgba(4,79,89,0.3)' }}
-          >
-            Shop Coffee
-          </motion.a>
-          <motion.a
-            href={LINKS.subscriptions}
-            whileHover={{ scale: 1.04, backgroundColor: 'rgba(255,255,255,0.92)' }}
-            whileTap={{ scale: 0.97 }}
-            style={{ padding: '14px 28px', borderRadius: '8px', fontFamily: F.headline, fontSize: '18px', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: C.teal900, textDecoration: 'none', background: 'rgba(255,255,255,0.7)', border: '1px solid rgba(255,255,255,0.8)', backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)' }}
-          >
-            Explore Subscriptions
-          </motion.a>
+            label="Shop Online"
+            color={C.teal500}
+            hover={C.teal900}
+            icon={<BagIcon />}
+            note="Every subscription order of 2 bags or more ships free always"
+            noteHref={LINKS.subscriptions}
+          />
+          <div aria-hidden style={{ flex: '0 0 auto', alignSelf: 'center', width: '44px', height: '44px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: C.ink, color: C.cream, fontFamily: F.headline, fontWeight: 700, fontSize: '15px', letterSpacing: '0.08em', textTransform: 'uppercase', boxShadow: '0 4px 14px rgba(26,20,16,0.3)' }}>
+            or
+          </div>
+          <PathCard
+            href={LINKS.cafes}
+            label="Visit Our Cafes"
+            color={C.rust600}
+            hover="#7D2E1A"
+            icon={<CupIcon />}
+            note="Order your favorite drink online and pick it up in the cafe"
+            noteHref={LINKS.cafes}
+          />
         </motion.div>
-
-        <motion.p {...fade(0.62)} style={{ marginTop: '14px', fontFamily: F.body, fontSize: '13px', color: C.ink700 }}>
-          Every subscription order of 2 bags or more ships free always
-        </motion.p>
       </div>
 
-      {/* Review strip */}
-      <motion.div
-        {...fade(0.75)}
-        style={{ position: 'absolute', bottom: 0, left: 0, right: 0, zIndex: 10, padding: '20px 24px 28px', textAlign: 'center' }}
-      >
-        <p style={{ margin: '0 0 14px', fontFamily: F.headline, fontSize: '12px', fontWeight: 700, letterSpacing: '0.22em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.75)' }}>
-          What our customers say
-        </p>
-        <div style={{ display: 'flex', justifyContent: 'center', gap: '16px', flexWrap: 'wrap', maxWidth: '980px', margin: '0 auto' }}>
-          {reviews.map((r, i) => (
-            <figure
-              key={i}
-              style={{ flex: '1 1 260px', maxWidth: '310px', padding: '14px 18px', borderRadius: '12px', background: 'rgba(26,20,16,0.38)', border: '1px solid rgba(255,255,255,0.18)', backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)', textAlign: 'left' }}
-            >
-              <blockquote style={{ fontFamily: F.body, fontSize: '14px', lineHeight: 1.45, color: '#fff' }}>“{r.quote}”</blockquote>
-              <figcaption style={{ marginTop: '8px', fontFamily: F.headline, fontSize: '13px', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: C.cream }}>
-                {r.name} <span style={{ fontWeight: 600, color: 'rgba(252,236,208,0.65)' }}>· {r.source}</span>
-              </figcaption>
-            </figure>
-          ))}
-        </div>
-      </motion.div>
+      {/* What customers are buying */}
+      {sellers.length > 0 && (
+        <motion.div {...fade(0.7)} style={{ position: 'relative', zIndex: 10, padding: '18px 24px 26px', textAlign: 'center' }}>
+          <p style={{ margin: '0 0 12px', fontFamily: F.headline, fontSize: '13px', fontWeight: 700, letterSpacing: '0.22em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.85)' }}>
+            What our customers are buying <span style={{ color: C.yellow }}>· Top sellers this week</span>
+          </p>
+          <div style={{ display: 'flex', justifyContent: 'center', gap: '14px', flexWrap: 'wrap', maxWidth: '980px', margin: '0 auto' }}>
+            {sellers.map((s, i) => (
+              <motion.a
+                key={s.url}
+                href={s.url}
+                whileHover={{ y: -3 }}
+                style={{ flex: '1 1 260px', maxWidth: '310px', display: 'flex', alignItems: 'center', gap: '12px', padding: '10px 14px 10px 10px', borderRadius: '12px', background: 'rgba(26,20,16,0.45)', border: '1px solid rgba(255,255,255,0.18)', backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)', textAlign: 'left', textDecoration: 'none' }}
+              >
+                <span style={{ position: 'relative', flex: '0 0 auto' }}>
+                  <img src={s.image} alt="" width={58} height={58} loading="lazy" style={{ width: '58px', height: '58px', objectFit: 'cover', borderRadius: '8px', background: C.cream, display: 'block' }} />
+                  <span style={{ position: 'absolute', top: '-6px', left: '-6px', width: '22px', height: '22px', borderRadius: '50%', background: C.yellow, color: C.ink, fontFamily: F.headline, fontWeight: 800, fontSize: '13px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{i + 1}</span>
+                </span>
+                <span style={{ minWidth: 0 }}>
+                  <span className="clamp-2" style={{ fontFamily: F.body, fontSize: '14px', lineHeight: 1.3, color: '#fff' }}>{s.title}</span>
+                  <span style={{ display: 'block', marginTop: '4px', fontFamily: F.headline, fontSize: '14px', fontWeight: 700, letterSpacing: '0.04em', color: C.cream }}>${s.price} · Shop now →</span>
+                </span>
+              </motion.a>
+            ))}
+          </div>
+        </motion.div>
+      )}
     </section>
   )
 }

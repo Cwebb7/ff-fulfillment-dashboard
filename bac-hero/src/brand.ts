@@ -14,11 +14,11 @@ export const F = {
   script: "'The Barethos', cursive",
 }
 
-// TODO: confirm these URLs against badasscoffee.com before going live.
 export const LINKS = {
   home: 'https://badasscoffee.com/',
-  shop: 'https://badasscoffee.com/collections/all',
-  subscriptions: 'https://badasscoffee.com/',
-  stores: 'https://badasscoffee.com/',
+  shop: 'https://badasscoffee.com/collections/coffee',
+  subscriptions: 'https://badasscoffee.com/pages/subscriptions-v2',
+  cafes: 'https://badasscoffee.com/pages/find-a-location',
+  // TODO: replace with the real Our Story page once one exists
   story: 'https://badasscoffee.com/',
 }

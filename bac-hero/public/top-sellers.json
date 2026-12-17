@@ -1,0 +1,9 @@
+{
+  "_source": "Shopify sales report: most orders, last 7 days (Dec 11-17, 2026). Snapshot used when the live feed is not set up.",
+  "updated": "2026-12-17",
+  "items": [
+    { "title": "Hana Bliss™ Signature Blend Flavored Coffee", "url": "https://badasscoffee.com/products/hana-bliss-flavored-coffee", "image": "https://cdn.shopify.com/s/files/1/2101/4427/files/BAC-HANANBLISS-FLAVORED-1223_2x_2c6f488a-c630-42f7-a759-9c8a0630f0f1.jpg?v=1703183219&width=200", "price": "18.99" },
+    { "title": "Signature Blend Volcanic Roast™", "url": "https://badasscoffee.com/products/signature-blend-volcanic-roast", "image": "https://cdn.shopify.com/s/files/1/2101/4427/files/Sig_Volcanic_1_1.jpg?v=1724176560&width=200", "price": "18.99" },
+    { "title": "Signature Espresso Blend", "url": "https://badasscoffee.com/products/signature-espresso-blend", "image": "https://cdn.shopify.com/s/files/1/2101/4427/products/Sig_Espresso.webp?v=1733946417&width=200", "price": "18.99" }
+  ]
+}
