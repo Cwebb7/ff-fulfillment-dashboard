@@ -3,7 +3,7 @@ import { C, F, LINKS } from '../brand'
 import { TICKER_HEIGHT } from './Ticker'
 
 const navLinks = [
-  { label: 'Shop Online', href: LINKS.shop },
+  { label: 'Shop Online', href: LINKS.shopOnline },
   { label: 'Subscriptions', href: LINKS.subscriptions },
   { label: 'Our Cafes', href: LINKS.cafes },
   { label: 'Own a Bad Ass Cafe', href: LINKS.franchise },

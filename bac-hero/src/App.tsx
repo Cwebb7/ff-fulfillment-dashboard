@@ -1,6 +1,7 @@
 import Ticker from './components/Ticker'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
+import Reviews from './components/Reviews'
 import './index.css'
 
 function App() {
@@ -9,6 +10,7 @@ function App() {
       <Ticker />
       <Navbar />
       <Hero />
+      <Reviews />
     </div>
   )
 }

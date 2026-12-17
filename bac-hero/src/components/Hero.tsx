@@ -61,7 +61,7 @@ export default function Hero() {
         {/* Two separate experiences: online vs. cafes */}
         <motion.div {...fade(0.48)} className="flex flex-col sm:flex-row items-center sm:items-stretch" style={{ justifyContent: 'center', gap: '14px', marginTop: '28px', width: '100%', maxWidth: '760px' }}>
           <PathCard
-            href={LINKS.shop}
+            href={LINKS.shopOnline}
             label="Shop Online"
             color={C.teal500}
             hover={C.teal900}

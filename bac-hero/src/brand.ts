@@ -16,7 +16,8 @@ export const F = {
 
 export const LINKS = {
   home: 'https://badasscoffee.com/',
-  shop: 'https://badasscoffee.com/collections/coffee',
+  shopOnline: 'https://badasscoffee.com/', // Shop Online button + menu link
+  shop: 'https://badasscoffee.com/collections/coffee', // Shop pill in the menu bar
   subscriptions: 'https://badasscoffee.com/pages/subscriptions-v2',
   cafes: 'https://badasscoffee.com/pages/find-a-location',
   franchise: 'https://badasscoffee.com/pages/steps-to-be-a-bad-ass?view=steps-to-be-a-bad-ass',

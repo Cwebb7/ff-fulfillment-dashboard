@@ -1,0 +1,27 @@
+{
+  "_howToEdit": "Real customer reviews copied word for word from Okendo (Dec 17, 2026). Only use real reviews, never edit their wording. Save and redeploy.",
+  "heading": "What our customers say",
+  "reviews": [
+    {
+      "quote": "I have been a repeat customer of Volcanic Roast for a couple of years and I plan to continue ... It is bold and clean tasting with a distinctive taste like no other blend I have tried. ... I have introduced it to most of my friends and some now keep it in their homes.",
+      "name": "Gary",
+      "verified": true,
+      "product": "Signature Blend Volcanic Roast™",
+      "url": "https://badasscoffee.com/products/signature-blend-volcanic-roast"
+    },
+    {
+      "quote": "Great flavor with no bitter taste. Fast shipping. Highly recommend.",
+      "name": "Jacqueline L.",
+      "verified": true,
+      "product": "Signature Espresso Blend",
+      "url": "https://badasscoffee.com/products/signature-espresso-blend"
+    },
+    {
+      "quote": "My favorite! Our guests always compliment our coffee.",
+      "name": "Kathleen",
+      "verified": false,
+      "product": "Hana Bliss™ Signature Blend Flavored Coffee",
+      "url": "https://badasscoffee.com/products/hana-bliss-flavored-coffee"
+    }
+  ]
+}
