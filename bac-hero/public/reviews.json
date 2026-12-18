@@ -1,27 +1,29 @@
 {
-  "_howToEdit": "Real customer reviews copied word for word from Okendo (Dec 17, 2026). Only use real reviews, never edit their wording. Save and redeploy.",
-  "heading": "What our customers say",
+  "_howToEdit": "Real reviews only, copied word for word. Never edit a reviewer's wording. Online reviews come from Okendo (Dec 17, 2026). To add the cafe review, paste its exact text into the empty quote, add the reviewer's first name (or first name + last initial), the cafe location, and the source (Google or Yelp). A review with an empty quote is hidden. Save and redeploy.",
   "reviews": [
     {
-      "quote": "I have been a repeat customer of Volcanic Roast for a couple of years and I plan to continue ... It is bold and clean tasting with a distinctive taste like no other blend I have tried. ... I have introduced it to most of my friends and some now keep it in their homes.",
-      "name": "Gary",
-      "verified": true,
-      "product": "Signature Blend Volcanic Roast™",
-      "url": "https://badasscoffee.com/products/signature-blend-volcanic-roast"
-    },
-    {
+      "kind": "online",
       "quote": "Great flavor with no bitter taste. Fast shipping. Highly recommend.",
       "name": "Jacqueline L.",
-      "verified": true,
-      "product": "Signature Espresso Blend",
+      "detail": "Signature Espresso Blend",
+      "source": "Verified buyer",
       "url": "https://badasscoffee.com/products/signature-espresso-blend"
     },
     {
+      "kind": "online",
       "quote": "My favorite! Our guests always compliment our coffee.",
       "name": "Kathleen",
-      "verified": false,
-      "product": "Hana Bliss™ Signature Blend Flavored Coffee",
+      "detail": "Hana Bliss™ Flavored Coffee",
+      "source": "",
       "url": "https://badasscoffee.com/products/hana-bliss-flavored-coffee"
+    },
+    {
+      "kind": "cafe",
+      "quote": "",
+      "name": "",
+      "detail": "",
+      "source": "Google review",
+      "url": ""
     }
   ]
 }

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { motion } from 'framer-motion'
 import { C, F, LINKS } from '../brand'
+import Reviews from './Reviews'
 
 const fade = (delay: number, y = 16) => ({
   initial: { opacity: 0, y },
@@ -42,10 +43,10 @@ export default function Hero() {
   return (
     <section style={{ position: 'relative', width: '100%', minHeight: 'max(100svh, 700px)', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
       <video style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} src="/hero-v4.mp4" autoPlay muted loop playsInline />
-      <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to bottom, rgba(255,250,240,0.42) 0%, rgba(255,250,240,0.18) 38%, transparent 60%, rgba(26,20,16,0.18) 100%)' }} />
+      <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to bottom, rgba(255,250,240,0.42) 0%, rgba(255,250,240,0.18) 38%, transparent 58%, rgba(26,20,16,0.3) 80%, rgba(26,20,16,0.6) 100%)' }} />
       <div style={{ position: 'absolute', top: '10%', left: '50%', transform: 'translateX(-50%)', width: 'min(1100px, 100%)', height: '70%', background: 'radial-gradient(ellipse at 50% 50%, rgba(255,250,240,0.68) 0%, rgba(255,250,240,0.35) 45%, transparent 74%)', pointerEvents: 'none' }} />
 
-      <div style={{ position: 'relative', zIndex: 10, flex: '1 0 auto', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', padding: 'max(17vh, 140px) 24px 32px' }}>
+      <div style={{ position: 'relative', zIndex: 10, flex: '1 0 auto', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', padding: 'max(14vh, 130px) 24px 28px' }}>
         <motion.p {...fade(0.1, 12)} style={{ fontFamily: F.script, fontSize: 'clamp(1.6rem, 3vw, 2.4rem)', lineHeight: 1.1, color: C.rust600, margin: '0 0 2px' }}>
           Aloha, coffee lover
         </motion.p>
@@ -82,6 +83,8 @@ export default function Hero() {
             noteHref={LINKS.cafes}
           />
         </motion.div>
+
+        <Reviews />
       </div>
     </section>
   )
