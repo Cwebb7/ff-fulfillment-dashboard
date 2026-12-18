@@ -41,7 +41,7 @@ function PathCard({ href, label, color, hover, icon, note, noteHref }: { href: s
 export default function Hero() {
   return (
     <section style={{ position: 'relative', width: '100%', minHeight: 'max(100svh, 700px)', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
-      <video style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} src="/hero-v3.mp4" autoPlay muted loop playsInline />
+      <video style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} src="/hero-v4.mp4" autoPlay muted loop playsInline />
       <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to bottom, rgba(255,250,240,0.42) 0%, rgba(255,250,240,0.18) 38%, transparent 60%, rgba(26,20,16,0.18) 100%)' }} />
       <div style={{ position: 'absolute', top: '10%', left: '50%', transform: 'translateX(-50%)', width: 'min(1100px, 100%)', height: '70%', background: 'radial-gradient(ellipse at 50% 50%, rgba(255,250,240,0.68) 0%, rgba(255,250,240,0.35) 45%, transparent 74%)', pointerEvents: 'none' }} />
 
